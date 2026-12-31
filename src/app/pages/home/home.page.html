@@ -1,0 +1,129 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Telemetría Ambiental</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" color="light" (click)="logout()">
+        Cerrar Sesión
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Parámetros Geográficos</ion-card-subtitle>
+      <ion-card-title>Seleccionar Ubicación</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <div class="ion-margin-bottom">
+        <ion-button size="small" fill="outline" (click)="seleccionarUbicacion('Cuenca, Ecuador', -2.9001, -79.0059)">
+          Cuenca
+        </ion-button>
+        <ion-button size="small" fill="outline" (click)="seleccionarUbicacion('Quito, Ecuador', -0.1807, -78.4678)">
+          Quito
+        </ion-button>
+        <ion-button size="small" fill="outline" (click)="seleccionarUbicacion('Guayaquil, Ecuador', -2.1894, -79.8891)">
+          Guayaquil
+        </ion-button>
+      </div>
+
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-input
+                label="Latitud (-90 a 90)"
+                labelPlacement="stacked"
+                type="number"
+                [value]="latitude"
+                (ionInput)="onLatChange($event.detail.value)"
+              ></ion-input>
+            </ion-item>
+          </ion-col>
+
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-input
+                label="Longitud (-180 a 180)"
+                labelPlacement="stacked"
+                type="number"
+                [value]="longitude"
+                (ionInput)="onLonChange($event.detail.value)"
+              ></ion-input>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      @if (coordError) {
+        <div class="ion-margin-top">
+          <ion-text color="danger">
+            <p>{{ coordError }}</p>
+          </ion-text>
+        </div>
+      }
+
+      <ion-button
+        expand="block"
+        class="ion-margin-top"
+        (click)="consultarTelemetria()"
+        [disabled]="loading"
+      >
+        @if (loading) {
+          <ion-spinner name="crescent" class="ion-margin-end"></ion-spinner>
+        }
+        Consultar Telemetría
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  @if (telemetry) {
+    <ion-card class="ion-margin-top">
+      <ion-card-header>
+        <ion-card-subtitle>
+          Elevación: {{ telemetry.elevation ?? '--' }} m | Zona: {{ telemetry.timezone ?? 'GMT' }}
+        </ion-card-subtitle>
+        <ion-card-title>{{ locationName }}</ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="4">
+              <ion-card>
+                <ion-card-content class="ion-text-center">
+                  <h2>{{ temperatura }} °C</h2>
+                  <p>Temperatura</p>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+
+            <ion-col size="12" size-md="4">
+              <ion-card>
+                <ion-card-content class="ion-text-center">
+                  <h2>{{ humedad }} %</h2>
+                  <p>Humedad Relativa</p>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+
+            <ion-col size="12" size-md="4">
+              <ion-card>
+                <ion-card-content class="ion-text-center">
+                  <h2>{{ viento }} km/h</h2>
+                  <p>Velocidad del Viento</p>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+        <p class="ion-text-center ion-margin-top">
+          Última lectura: {{ ultimaLectura }}
+        </p>
+      </ion-card-content>
+    </ion-card>
+  }
+</ion-content>
